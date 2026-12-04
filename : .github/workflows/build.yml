@@ -5,7 +5,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q StickerKeys.zip -d proj
+      - run: |
+          Z="$(ls *.zip | head -1)"
+          echo "Using: $Z"
+          unzip -q -o "$Z" -d proj
+      - id: v
+        run: echo "ver=$(grep -oP 'versionName = "\K[^"]+' proj/app/build.gradle.kts)" >> $GITHUB_OUTPUT
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,5 +22,5 @@ jobs:
         working-directory: proj
       - uses: actions/upload-artifact@v4
         with:
-          name: StickerKeys-apk
+          name: StickerKeys-v${{ steps.v.outputs.ver }}-run${{ github.run_number }}
           path: proj/app/build/outputs/apk/debug/app-debug.apk
